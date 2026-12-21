@@ -285,9 +285,9 @@ h2 {
   justify-content: center;
   padding: clamp(28px, 6vw, 72px);
   border: 3px solid var(--ink);
-  background: linear-gradient(135deg, var(--paper) 0%, var(--paper-aged) 100%);
+  background: var(--red);
   color: var(--ink);
-  box-shadow: 18px 18px 0 var(--red);
+  box-shadow: 18px 18px 0 var(--paper-aged);
   isolation: isolate;
 }
 .pain-flyer .eyebrow {
@@ -372,7 +372,7 @@ h2 {
   }
   .pain-flyer__sheet {
     min-height: auto;
-    box-shadow: 6px 8px 0 var(--red);
+    box-shadow: 6px 8px 0 var(--paper-aged);
   }
   .services-stage {
     min-height: auto;
