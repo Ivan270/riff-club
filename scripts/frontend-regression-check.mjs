@@ -520,7 +520,7 @@ assert(!home.includes('radial-gradient('), 'Homepage pain flyer must not stack c
 assert(contrastRatio('#101010', '#fff7e8') >= 4.5, 'Onyx text on Old Lace must meet WCAG AA contrast')
 assert(contrastRatio('#ff3b30', '#fff7e8') < 4.5, 'Cinnabar text on Old Lace contrast fixture must remain below the AA threshold')
 assert(hasDeclaration(home, '.pain-flyer .eyebrow', 'color', 'var(--ink)'), 'Pain flyer eyebrow must consume accessible Onyx text on its paper surface')
-assert(hasDeclaration(about, 'article::before', 'color', 'var(--ink)'), 'About article counters must consume accessible Onyx text on their paper surfaces')
+assert(hasDeclaration(about, '.setlist-steps li::before', 'color', 'var(--ink)'), 'About step counters must consume accessible Onyx text on their paper surfaces')
 assert(!home.includes('.note:nth-child') && !/\.note\s*\{[^}]*transform:\s*rotate/s.test(home), 'Homepage pain notes must use a stable grid without independent rotations')
 assert(!/\.contact-form-card::before|\.faq-row::before/.test(contact), 'Contact surfaces must not stack tape or floating-circle decoration')
 assert(!/transform:\s*rotate/.test(contact), 'Contact cards and panels must remain aligned')
@@ -841,7 +841,7 @@ for (const [source, selector] of [
   [footer, '.site-credit'],
   [servicePage, '.related-links a'],
   [home, '.setlist-panel::after'],
-  [about, 'article::before']
+  [about, '.setlist-steps li::before']
 ]) {
   assert(usesFontUi(source, selector), `${selector} must use var(--font-ui)`)
 }
