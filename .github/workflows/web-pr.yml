@@ -1,0 +1,35 @@
+name: Comprobar la web
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  web-pr:
+    name: web-pr
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar el código del PR
+        uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3 # v6.0.0
+        with:
+          persist-credentials: false
+      - name: Preparar Node.js
+        uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903 # v6.0.0
+        with:
+          node-version-file: ".nvmrc"
+          package-manager-cache: false
+
+      - name: Instalar pnpm
+        run: npm install --global pnpm@11.0.6
+
+      - name: Instalar las dependencias de la web
+        run: pnpm install --frozen-lockfile
+
+      - name: Comprobar regresiones del frontend
+        run: pnpm test:frontend
+
+      - name: Generar el sitio estático
+        run: pnpm generate
