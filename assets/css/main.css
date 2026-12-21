@@ -212,10 +212,18 @@ a {
   transform: translateY(0);
 }
 
+.site-header {
+  --focus-ring: var(--page-text);
+}
+
+.contact-form-card {
+  --focus-ring: var(--ink);
+}
+
 a:focus-visible,
 button:focus-visible,
 [tabindex]:focus-visible {
-  outline: 4px solid var(--acid);
+  outline: 4px solid var(--focus-ring, var(--acid));
   outline-offset: 4px;
   box-shadow: 0 0 0 8px var(--brand-onyx);
 }
@@ -246,6 +254,8 @@ button:focus-visible,
 }
 
 .lead {
+  max-inline-size: 62ch;
+  text-wrap: pretty;
   font-family: var(--font-body);
   font-size: var(--type-lead);
   font-weight: var(--weight-medium);
@@ -284,10 +294,12 @@ h3 {
 .display {
   margin: 0;
   font-family: var(--font-display);
+  font-stretch: 80%;
+  font-variation-settings: "wdth" 80;
   font-size: var(--type-hero);
   font-weight: var(--weight-heavy);
   line-height: var(--leading-display);
-  letter-spacing: var(--tracking-display);
+  letter-spacing: -0.015em;
   text-wrap: balance;
 }
 

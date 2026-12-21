@@ -1,6 +1,10 @@
 export default defineNuxtConfig({
   compatibilityDate: '2026-05-18',
   ssr: true,
+  vite: {
+    // Bundle both Nuxt's bare unctx import and its generated absolute imports.
+    ssr: { noExternal: ['unctx'] }
+  },
   css: ['~/assets/css/main.css'],
   nitro: {
     prerender: {

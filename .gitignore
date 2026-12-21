@@ -24,6 +24,10 @@ pnpm-debug.log*
 .superpowers/
 .worktrees/
 skills-lock.json
+.opencode/
+.impeccable/
+DESIGN.md
+PRODUCT.md
 
 # OS and editor files
 .DS_Store

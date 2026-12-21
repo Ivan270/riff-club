@@ -16,7 +16,25 @@ const previousBodyOverflow = shallowRef("")
 const triggerRef = useTemplateRef<HTMLButtonElement>("trigger")
 const menuRef = useTemplateRef<HTMLElement>("menu")
 
+const measureMenu = (element: Element) => {
+  const panel = element as HTMLElement
+  const trigger = triggerRef.value?.getBoundingClientRect()
+  const logo = panel.querySelector<HTMLElement>(".mobile-menu__logo")
+  const masthead = logo?.parentElement?.getBoundingClientRect()
+  if (!trigger || !logo || !masthead) return
+
+  panel.style.setProperty("--toggle-top", `${trigger.top}px`)
+  panel.style.setProperty("--toggle-right", `${window.innerWidth - trigger.right}px`)
+  panel.style.setProperty("--logo-x", `${18 - masthead.left}px`)
+  panel.style.setProperty("--logo-y", `${trigger.top - masthead.top - logo.offsetTop}px`)
+  panel.style.setProperty("--logo-scale", `${52 / logo.offsetWidth}`)
+}
+
 const isActive = (path: string) => route.path === path
+
+const disableClosingMenu = (element: Element) => {
+  element.setAttribute("inert", "")
+}
 
 const getFocusableElements = () => {
   if (!menuRef.value) {
@@ -126,6 +144,7 @@ onBeforeUnmount(() => {
     </button>
 
     <Teleport to="body">
+      <Transition name="menu" @enter="measureMenu" @before-leave="disableClosingMenu">
       <div
         v-if="isOpen"
         id="mobile-menu"
@@ -137,6 +156,15 @@ onBeforeUnmount(() => {
         @click.self="closeMenu"
       >
         <div class="mobile-menu__content">
+          <div class="mobile-menu__controls">
+            <button type="button" class="button mobile-menu__close" aria-label="Cerrar menú" @click="closeMenu">
+              <span class="menu-strings" aria-hidden="true">
+                <span class="menu-string"></span>
+                <span class="menu-string"></span>
+                <span class="menu-string"></span>
+              </span>
+            </button>
+          </div>
           <div class="mobile-menu__masthead">
             <img class="mobile-menu__logo" :src="theme === 'light' ? '/logo-full-light.svg' : '/logo-full-dark.svg'" alt="Riff Club" />
             <span class="mobile-menu__serial">Riff Club / 01</span>
@@ -172,6 +200,7 @@ onBeforeUnmount(() => {
           </div>
         </div>
       </div>
+      </Transition>
     </Teleport>
   </div>
 </template>
@@ -236,7 +265,37 @@ onBeforeUnmount(() => {
   margin: auto;
 }
 
+.mobile-menu__controls {
+  height: 48px;
+  margin-bottom: 18px;
+}
+
+.mobile-menu__close {
+  position: fixed;
+  top: var(--toggle-top, 14px);
+  right: var(--toggle-right, 18px);
+  z-index: 1;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  background: var(--paper);
+  transform: rotate(1deg);
+}
+
+.mobile-menu__close .menu-string:first-child {
+  transform: translateY(9px);
+}
+
+.mobile-menu__close .menu-string:nth-child(2) {
+  opacity: 0;
+}
+
+.mobile-menu__close .menu-string:last-child {
+  transform: translateY(-9px) rotate(90deg);
+}
+
 .mobile-menu__masthead {
+  position: relative;
   display: flex;
   gap: 18px;
   align-items: end;
@@ -246,6 +305,7 @@ onBeforeUnmount(() => {
 }
 
 .mobile-menu__logo {
+  transform-origin: top left;
   display: block;
   width: min(58vw, 260px);
   height: auto;
@@ -324,8 +384,41 @@ onBeforeUnmount(() => {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .mobile-menu {
-    animation: mobile-menu-in 0.2s ease-out both;
+  .menu-enter-active {
+    --menu-duration: 280ms;
+  }
+
+  .menu-leave-active {
+    --menu-duration: 190ms;
+    pointer-events: none;
+  }
+
+  .menu-enter-active,
+  .menu-leave-active {
+    transition: opacity var(--menu-duration) ease;
+  }
+
+  .menu-enter-active .mobile-menu__logo,
+  .menu-leave-active .mobile-menu__logo,
+  .menu-enter-active .menu-string,
+  .menu-leave-active .menu-string {
+    transition: transform var(--menu-duration) ease, opacity var(--menu-duration) ease;
+  }
+
+  .menu-enter-from,
+  .menu-leave-to {
+    opacity: 0;
+  }
+
+  .menu-enter-from .mobile-menu__logo,
+  .menu-leave-to .mobile-menu__logo {
+    transform: translate(var(--logo-x), var(--logo-y)) scale(var(--logo-scale));
+  }
+
+  .menu-enter-from .mobile-menu__close .menu-string,
+  .menu-leave-to .mobile-menu__close .menu-string {
+    transform: none;
+    opacity: 1;
   }
 
   .mobile-menu__link {
@@ -350,15 +443,6 @@ onBeforeUnmount(() => {
 
   .mobile-menu__link:nth-child(6) {
     animation-delay: 0.15s;
-  }
-}
-
-@keyframes mobile-menu-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
   }
 }
 
