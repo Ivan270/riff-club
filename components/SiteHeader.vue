@@ -2,12 +2,12 @@
 const route = useRoute();
 const { theme } = useTheme();
 const isActive = (path: string) => route.path === path;
-const horizontalLogoSrc = computed(() =>
-  theme.value === "light" ? "/logo-full-light.svg" : "/logo-full-dark.svg",
-);
-const symbolSrc = computed(() =>
-  theme.value === "light" ? "/isotype-light.svg" : "/isotype-dark.svg",
-);
+
+const isHome = computed(() => route.path === "/");
+// At the top of the home page the header sits on the hero's Lime field.
+const isRidingHero = ref(isHome.value);
+const isOnHero = computed(() => isHome.value && isRidingHero.value);
+const usesOnyxLogo = computed(() => isOnHero.value || theme.value === "light");
 
 const navItems = [
   { label: "Eléctrica", to: "/clases-guitarra-electrica" },
@@ -16,13 +16,89 @@ const navItems = [
   { label: "Método", to: "/sobre-mi" },
   { label: "Contacto", to: "/contacto", cta: true },
 ];
+
+let frame: number | undefined;
+
+const updateHeroRide = () => {
+  if (!isHome.value) {
+    isRidingHero.value = false;
+    return;
+  }
+
+  const hero = document.querySelector<HTMLElement>(".hero");
+  // Stay on the hero's field while any part of it is still behind the sticky header.
+  isRidingHero.value = hero ? hero.getBoundingClientRect().bottom > 0 : false;
+};
+
+const scheduleHeroRideUpdate = () => {
+  if (frame !== undefined) {
+    return;
+  }
+
+  frame = window.requestAnimationFrame(() => {
+    frame = undefined;
+    updateHeroRide();
+  });
+};
+
+watch(isHome, async (home) => {
+  isRidingHero.value = home && window.scrollY === 0;
+
+  if (home) {
+    await nextTick();
+    updateHeroRide();
+    scheduleHeroRideUpdate();
+  }
+});
+
+onMounted(() => {
+  updateHeroRide();
+  window.addEventListener("scroll", scheduleHeroRideUpdate, { passive: true });
+  window.addEventListener("resize", scheduleHeroRideUpdate, { passive: true });
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener("scroll", scheduleHeroRideUpdate);
+  window.removeEventListener("resize", scheduleHeroRideUpdate);
+
+  if (frame !== undefined) {
+    window.cancelAnimationFrame(frame);
+    frame = undefined;
+  }
+});
 </script>
 
 <template>
-  <header class="site-header">
+  <header class="site-header" :class="{ 'site-header--on-hero': isOnHero }">
     <NuxtLink class="brand" to="/" aria-label="Ir al inicio — Riff Club">
-      <img class="brand-logo" :src="horizontalLogoSrc" alt="Riff Club" />
-      <img class="brand-symbol" :src="symbolSrc" alt="" aria-hidden="true" />
+      <span class="brand-mark brand-mark--horizontal" aria-hidden="true">
+        <img
+          class="brand-logo"
+          :class="{ 'is-active': !usesOnyxLogo }"
+          src="/logo-full-dark.svg"
+          alt=""
+        />
+        <img
+          class="brand-logo"
+          :class="{ 'is-active': usesOnyxLogo }"
+          src="/logo-full-light.svg"
+          alt=""
+        />
+      </span>
+      <span class="brand-mark brand-mark--symbol" aria-hidden="true">
+        <img
+          class="brand-symbol"
+          :class="{ 'is-active': !usesOnyxLogo }"
+          src="/isotype-dark.svg"
+          alt=""
+        />
+        <img
+          class="brand-symbol"
+          :class="{ 'is-active': usesOnyxLogo }"
+          src="/isotype-light.svg"
+          alt=""
+        />
+      </span>
     </NuxtLink>
     <nav aria-label="Navegación principal">
       <NuxtLink
@@ -63,12 +139,36 @@ const navItems = [
   backdrop-filter: blur(10px);
 }
 
+.site-header--on-hero {
+  --focus-ring: var(--ink);
+  background: var(--acid);
+  border-bottom-color: transparent;
+  backdrop-filter: none;
+}
+
 .brand {
   display: inline-flex;
   flex: 0 1 auto;
   align-items: center;
   min-width: 0;
   text-decoration: none;
+}
+
+.brand-mark {
+  display: grid;
+}
+
+.brand-mark--symbol {
+  display: none;
+}
+
+.brand-mark > * {
+  grid-area: 1 / 1;
+  opacity: 0;
+}
+
+.brand-mark > .is-active {
+  opacity: 1;
 }
 
 .brand-logo {
@@ -79,7 +179,7 @@ const navItems = [
 }
 
 .brand-symbol {
-  display: none;
+  display: block;
   width: 52px;
   height: 52px;
 }
@@ -146,6 +246,33 @@ nav {
   color: var(--ink);
 }
 
+.site-header--on-hero .nav-link,
+.site-header--on-hero .nav-link.active {
+  color: var(--ink);
+}
+
+.site-header--on-hero .nav-link::after {
+  background: var(--ink);
+}
+
+.site-header--on-hero .nav-cta {
+  border-color: var(--ink);
+}
+
+.site-header--on-hero :deep(.theme-toggle) {
+  border-color: var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.site-header--on-hero :deep(.theme-toggle[aria-pressed="true"]) {
+  box-shadow: 4px 4px 0 var(--red);
+}
+
+.site-header--on-hero :deep(.mobile-menu-toggle) {
+  border-color: var(--ink);
+  box-shadow: 5px 5px 0 var(--ink);
+}
+
 @media (max-width: 900px) {
   .site-header {
     align-items: center;
@@ -155,12 +282,12 @@ nav {
     display: none;
   }
 
-  .brand-logo {
+  .brand-mark--horizontal {
     display: none;
   }
 
-  .brand-symbol {
-    display: block;
+  .brand-mark--symbol {
+    display: grid;
   }
 }
 </style>

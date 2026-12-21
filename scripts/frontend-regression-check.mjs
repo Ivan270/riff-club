@@ -219,6 +219,7 @@ const usesDeclaration = (source, selector, property, value) => {
   )
 }
 const normalizeWhitespace = (value) => value.trim().replace(/\s+/g, ' ')
+const readTextContent = (source) => normalizeWhitespace(stripVueComments(source).replace(/\{\{[\s\S]*?\}\}/g, ' ').replace(/<[^>]+>/g, ''))
 const readSelectorDeclarations = (source, selector) => {
   const style = readStyles(source) || source
   const normalizedSelector = normalizeWhitespace(selector)
@@ -454,20 +455,26 @@ assert(usesDeclaration(servicePage, '.service-page--purple .related-links a:firs
 
 assert(hero.includes('56995296324'), 'Hero WhatsApp CTA must use 56995296324')
 assert(!hero.includes('56912345678'), 'Hero WhatsApp CTA must not use placeholder number')
-assert(hasStaticClass(hero, 'poster-brand'), 'Hero poster must include the horizontal brand signature')
-const heroBrandImage = readOpeningTags(readElementContentByClass(hero, 'div', 'poster-brand'), 'img')[0] ?? ''
-assert(hasAttribute(heroBrandImage, ':src', "'/logo-full-light.svg'"), 'Hero poster must bind the public Onyx horizontal logo without a Vite import')
-assert(hasAttribute(heroBrandImage, 'alt', '') && hasAttribute(heroBrandImage, 'aria-hidden', 'true'), 'Hero poster logo must be decorative')
-assert(!hero.includes('<div class="poster-type">'), 'Hero poster must remove the duplicate Riff Club lettering')
-assert(!hero.includes('<b>01</b>'), 'Hero poster must remove the legacy serial')
-assert(/\.from\s*\(\s*(["'])\.poster-brand\1/.test(hero), 'Hero timeline must animate the horizontal brand signature')
-assert(hasDeclaration(hero, '.poster-brand img', 'width', 'min(100%, 300px)'), 'Hero poster logo must stay responsive')
-assert(hasDeclaration(hero, '.poster-brand img', 'min-width', 'min(180px, 100%)'), 'Hero poster logo must preserve its minimum width when space allows')
-const heroStringLines = readElementContentByClass(hero, 'div', 'string-lines')
-assert((heroStringLines.match(/<span\b/g) ?? []).length === 3, 'Hero poster must render exactly three string-lines children')
-assert(hero.includes('transform: rotate(-45deg);'), 'Hero poster strings must use the approved -45deg angle')
-assert(!hero.includes('tape-b'), 'Hero poster must use only one tape strip')
-assert(!hero.includes('.poster::before'), 'Hero poster must not use the redundant dot overlay')
+const heroTitle = readElementContentByClass(hero, 'h1', 'hero-title')
+const heroTitleTag = readOpeningTags(hero, 'h1')[0] ?? ''
+assert(readTextContent(heroTitle) === 'Clases de guitarra y bajo.', 'Hero title must read "Clases de guitarra y bajo." exactly once')
+assert(hasAttribute(heroTitleTag, 'id', 'home-title') && hasAttribute(heroTitleTag, 'aria-label', 'Clases de guitarra y bajo'), 'Hero title must keep its accessible name intact across stacked lines')
+assert((heroTitle.match(/class="hero-title__line"/g) ?? []).length === 3, 'Hero title must stack into three uppercase lines')
+assert(hero.includes('Presenciales en La Reina'), 'Hero must identify the in-person location')
+assert(hero.includes('Consultar por WhatsApp') && hero.includes('Ir al formulario') && hero.includes('to="/contacto"'), 'Hero must offer an availability inquiry and a contact-page link')
+assert(hasDeclaration(hero, '.hero', 'background', 'var(--acid)'), 'Hero must be drenched in Lime without swapping paper panels')
+assert(hasDeclaration(hero, '.hero-title', 'text-transform', 'uppercase'), 'Hero title must render in uppercase')
+assert(hasDeclaration(hero, '.hero-title', 'font-variation-settings', '"wdth" 75'), 'Hero title must use the condensed display width')
+assert(!hero.includes('<div class="poster-type">'), 'Hero must remove the legacy duplicate Riff Club lettering')
+assert(!hero.includes('<b>01</b>'), 'Hero must remove the legacy serial')
+assert(!hero.includes('tape-b'), 'Hero must not reintroduce tape strips')
+const heroReelButton = readOpeningTags(hero, 'button').find((tag) => hasAttribute(tag, 'class', 'hero-reel__card')) ?? ''
+assert(hasAttribute(heroReelButton, 'type', 'button') && hasAttribute(heroReelButton, 'aria-haspopup', 'dialog'), 'Hero showreel tile must be an accessible dialog trigger button')
+const heroReelStills = readOpeningTags(readElementContentByClass(hero, 'span', 'hero-reel__tiles'), 'img')
+assert(heroReelStills.length === 4, 'Hero showreel tile must compose four promo stills')
+assert(heroReelStills.every((tag) => hasAttribute(tag, 'alt', '')), 'Hero showreel stills must be decorative')
+assert(hero.includes('class="promo-dialog__video"') && hero.includes('poster="/media/riff-club-promo-poster.jpg"'), 'Hero promo dialog must expose the poster-backed video player')
+assert(hero.includes('<source src="/media/riff-club-promo.mp4" type="video/mp4" />'), 'Hero promo dialog must play the local 20-second promo')
 assert(!/\b(?:class|className)=["'][^"']*\btape\b/.test(header), 'SiteHeader must remain straight and tape-free')
 assert(hasDeclaration(header, '.site-header', 'border-bottom', '3px solid var(--section-border)'), 'SiteHeader must retain its straight 3px lower border')
 for (const selector of ['.site-header', '.nav-cta', '.nav-cta:hover', '.nav-cta.active']) {
@@ -495,7 +502,9 @@ assert(!/\.instrument-mark\.(?:electric|acoustic|bass)\s+span\s*\{/.test(service
 assert(!servicePage.includes('rotate:'), 'ServicePage GSAP entrances must not rotate reusable panels or links')
 assert(!/transform:\s*rotate/.test(servicePage), 'ServicePage panels and links must not have default rotations')
 assert(!contactCta.includes('var(--purple)') && contactCta.includes('var(--red)') && contactCta.includes('var(--acid)'), 'Contact CTA accents must be Lime and Cinnabar only')
-assert(countShadowLayers(hero, '.poster') === 1, 'Hero poster must use exactly one hard shadow layer')
+for (const selector of ['.hero-cta--solid', '.hero-reel__card']) {
+  assert(countShadowLayers(hero, selector) === 1, `${selector} must use exactly one hard shadow layer`)
+}
 assert(countShadowLayers(contactCta, '.cta-paper') === 1, 'Contact CTA must use exactly one accent shadow layer')
 assert(!contactCta.includes('tear-edge') && !contactCta.includes('tear-offs') && !contactCta.includes('.cta-paper::before'), 'Contact CTA must keep only its hard border and accent shadow treatment')
 assert(hasStaticClass(footer, 'footer-logo'), 'SiteFooter must include the approved horizontal logo')
@@ -831,8 +840,7 @@ for (const [source, selector] of [
   [css, '.sticker'],
   [header, '.nav-link'],
   [themeToggle, '.theme-toggle'],
-  [hero, '.poster-local'],
-  [hero, '.poster-note'],
+  [hero, '.hero-cta'],
   [mobileMenu, '.mobile-menu__link'],
   [mobileMenu, '.mobile-menu__serial'],
   [mobileMenu, '.mobile-menu__footer p'],
@@ -874,36 +882,33 @@ assert(motion.includes('isCurrent') && motion.includes('generation'), 'Motion in
 assert((motion.match(/bindWhenMotionAllowed\s*\(/g) ?? []).length >= 2, 'Timelines and press feedback must share the dynamic reduced-motion lifecycle')
 assert(motion.includes('gsap.killTweensOf(element)'), 'Reduced-motion cleanup must kill active press-feedback tweens')
 assert(/gsap\.set\s*\(\s*element\s*,\s*\{[^}]*clearProps\s*:\s*(["'])transform\1[^}]*\}\s*\)/s.test(motion), 'Press-feedback cleanup must remove only its inline transform so stylesheet transforms resume')
-const heroCopyTweens = readGsapTween(hero, 'from', '.hero-copy > *')
-const heroPosterTweens = readGsapTween(hero, 'from', '.poster')
-const heroStringTweens = readGsapTween(hero, 'from', '.string-lines span')
-const heroBrandTweens = readGsapTween(hero, 'from', '.poster-brand')
-const heroDetailTweens = readGsapTween(hero, 'from', '.poster-tape, .poster-local, .poster-note')
-const heroMotionTweens = [heroCopyTweens[0], heroPosterTweens[0], heroStringTweens[0], heroBrandTweens[0], heroDetailTweens[0]]
-const heroCopyTargetCount = countDirectElementChildren(readElementContentByClass(hero, 'div', 'hero-copy'))
-const heroStringTargetCount = countDirectElementChildren(heroStringLines)
-const heroPosterTargetCount = countStaticClass(hero, 'poster')
-const heroBrandTargetCount = countStaticClass(hero, 'poster-brand')
-const heroDetailTargetCount = ['poster-tape', 'poster-local', 'poster-note']
-  .reduce((count, className) => count + countStaticClass(hero, className), 0)
-assert([heroCopyTargetCount, heroStringTargetCount, heroPosterTargetCount, heroBrandTargetCount, heroDetailTargetCount].every((count) => count > 0), 'Hero duration contract must resolve every tween target from template structure')
+const heroTitleTweens = readGsapTween(hero, 'from', '.hero-title__ink')
+const heroIntroTweens = readGsapTween(hero, 'from', '.hero-intro > *')
+const heroReelTweens = readGsapTween(hero, 'from', '.hero-reel')
+const heroTileTweens = readGsapTween(hero, 'from', '.hero-reel__tile')
+const heroMotionTweens = [heroTitleTweens[0], heroIntroTweens[0], heroReelTweens[0], heroTileTweens[0]]
+const heroTitleTargetCount = countDirectElementChildren(heroTitle)
+const heroIntroTargetCount = countDirectElementChildren(readElementContentByClass(hero, 'div', 'hero-intro'))
+const heroReelTargetCount = countStaticClass(hero, 'hero-reel')
+const heroTileTargetCount = (stripVueComments(hero).match(/class="[^"]*\bhero-reel__tile(?:\s|")/g) ?? []).length
+assert([heroTitleTargetCount, heroIntroTargetCount, heroReelTargetCount, heroTileTargetCount].every((count) => count > 0), 'Hero duration contract must resolve every tween target from template structure')
+assert(heroTitleTargetCount === 3 && heroTileTargetCount === 4, 'Hero motion must cover the three headline lines and four showreel stills')
 assert(!/back\.out|elastic/i.test(hero), 'Hero motion must not use back or elastic overshoot')
-assert(heroCopyTweens.length === 1, 'Hero copy must rise in one clear entrance tween')
-assert(readNumericProperty(heroCopyTweens[0]?.options ?? '', 'y') >= 16 && readNumericProperty(heroCopyTweens[0]?.options ?? '', 'y') <= 22, 'Hero copy entrance must rise 16-22px')
-assert(readNumericProperty(heroCopyTweens[0]?.options ?? '', 'opacity') === 0, 'Hero copy entrance must include opacity')
-assert(heroStringTweens.length === 1 && (heroStringLines.match(/<span\b/g) ?? []).length === 3, 'Hero must reveal exactly three strings once')
-assert(readNumericProperty(heroStringTweens[0]?.options ?? '', 'scaleX') === 0 && readStringProperty(heroStringTweens[0]?.options ?? '', 'transformOrigin') === 'left center', 'Hero strings must reveal left-to-right')
-assert(readNumericProperty(heroStringTweens[0]?.options ?? '', 'stagger') === 0.05, 'Hero strings must use a 0.05s stagger')
-assert(heroBrandTweens.length === 1, 'Hero horizontal logo must reveal exactly once')
-assert(readStringProperty(heroBrandTweens[0]?.options ?? '', 'clipPath') === 'inset(0 100% 0 0)' && readNumericProperty(heroBrandTweens[0]?.options ?? '', 'opacity') === 0, 'Hero horizontal logo must use a short rectangular opacity reveal')
-assert(heroPosterTweens.length === 1 && readStringProperty(heroPosterTweens[0]?.options ?? '', 'ease') === 'power3.out', 'Hero poster must settle once with power3.out')
+assert(heroTitleTweens.length === 1, 'Hero title lines must reveal in one masked rise')
+assert(readNumericProperty(heroTitleTweens[0]?.options ?? '', 'yPercent') === 105, 'Hero title lines must rise from beneath their mask')
+assert(readNumericProperty(heroTitleTweens[0]?.options ?? '', 'stagger') === 0.07, 'Hero title lines must stagger by 0.07s')
+assert(heroIntroTweens.length === 1, 'Hero intro must rise in one clear entrance tween')
+assert(readNumericProperty(heroIntroTweens[0]?.options ?? '', 'y') >= 16 && readNumericProperty(heroIntroTweens[0]?.options ?? '', 'y') <= 22, 'Hero intro entrance must rise 16-22px')
+assert(readNumericProperty(heroIntroTweens[0]?.options ?? '', 'opacity') === 0, 'Hero intro entrance must include opacity')
+assert(heroReelTweens.length === 1 && readStringProperty(heroReelTweens[0]?.options ?? '', 'ease') === 'power3.out', 'Hero showreel card must settle once with power3.out')
+assert(readNumericProperty(heroReelTweens[0]?.options ?? '', 'y') >= 24 && readNumericProperty(heroReelTweens[0]?.options ?? '', 'y') <= 28 && readNumericProperty(heroReelTweens[0]?.options ?? '', 'scale') === 0.97, 'Hero showreel card must settle 24-28px with a slight scale')
+assert(heroTileTweens.length === 1 && readNumericProperty(heroTileTweens[0]?.options ?? '', 'opacity') === 0, 'Hero showreel stills must fade up once')
 assert(heroMotionTweens.every(Boolean) && heroMotionTweens.every((tween) => Number.isFinite(Number(tween.position))), 'Hero sequence must use explicit seek-safe start positions')
 assert(heroMotionTweens.every(Boolean) && Math.max(
-  tweenActiveEnd(heroCopyTweens[0], heroCopyTargetCount),
-  tweenActiveEnd(heroPosterTweens[0], heroPosterTargetCount),
-  tweenActiveEnd(heroStringTweens[0], heroStringTargetCount),
-  tweenActiveEnd(heroBrandTweens[0], heroBrandTargetCount),
-  tweenActiveEnd(heroDetailTweens[0], heroDetailTargetCount),
+  tweenActiveEnd(heroTitleTweens[0], heroTitleTargetCount),
+  tweenActiveEnd(heroIntroTweens[0], heroIntroTargetCount),
+  tweenActiveEnd(heroReelTweens[0], heroReelTargetCount),
+  tweenActiveEnd(heroTileTweens[0], heroTileTargetCount),
 ) < 1.2, 'Hero active sequence must total less than 1.2s')
 assert(!/\brepeat\s*:|\byoyo\s*:/.test(hero), 'Hero sequence must not loop')
 assert(hasStaticClass(home, 'pain-flyer'), 'Homepage pain section must use the pinned flyer scene class')
