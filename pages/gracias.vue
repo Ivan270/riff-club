@@ -1,4 +1,9 @@
 <script setup lang="ts">
+const heroActions = [
+  { label: 'Volver al inicio', to: '/', variant: 'solid' as const },
+  { label: 'Ver contacto', to: '/contacto', variant: 'ghost' as const }
+]
+
 useSeoMeta({
   title: 'Mensaje enviado | Riff Club',
   robots: 'noindex, nofollow'
@@ -6,36 +11,14 @@ useSeoMeta({
 </script>
 
 <template>
-  <section class="section container thank-you" aria-labelledby="thank-you-title">
-    <span class="sticker">Mensaje recibido</span>
-    <h1 id="thank-you-title" class="display">Gracias por escribir</h1>
-    <p class="lead">
-      Recibí tus datos. Te responderé para coordinar instrumento, nivel y horario.
-    </p>
-    <div class="actions">
-      <NuxtLink class="button button-primary" to="/">Volver al inicio</NuxtLink>
-      <NuxtLink class="button button-secondary" to="/contacto">Ver contacto</NuxtLink>
-    </div>
-  </section>
+  <PageHero
+    heading-id="thank-you-title"
+    title="Gracias por escribir"
+    :lines="['Gracias', 'por', 'escribir']"
+    tag="Riff Club"
+    lead="Recibí tus datos. Te responderé para coordinar instrumento, nivel y horario."
+    sticker="Mensaje recibido"
+    field="lime"
+    :actions="heroActions"
+  />
 </template>
-
-<style scoped>
-.thank-you {
-  min-height: 60vh;
-  display: grid;
-  align-content: center;
-  justify-items: start;
-}
-
-.lead {
-  max-width: 680px;
-  color: var(--muted);
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  margin-top: 24px;
-}
-</style>

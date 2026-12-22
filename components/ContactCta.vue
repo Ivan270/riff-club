@@ -66,7 +66,7 @@ onBeforeUnmount(() => {
           rel="noopener"
           >Agendar por WhatsApp</a
         >
-        <NuxtLink class="button button-secondary" to="/contacto"
+        <NuxtLink class="button button-secondary" to="/contacto#formulario"
           >Enviar formulario</NuxtLink
         >
       </div>

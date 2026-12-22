@@ -1,12 +1,26 @@
 <script setup lang="ts">
+type HeroField = "lime" | "cinnabar" | "lavender" | "sand";
+const heroFields: HeroField[] = ["lime", "cinnabar", "lavender", "sand"];
+const isHeroField = (value: string | undefined): value is HeroField =>
+  heroFields.includes(value as HeroField);
+
 const route = useRoute();
 const { theme } = useTheme();
 const isActive = (path: string) => route.path === path;
 
-const isHome = computed(() => route.path === "/");
-// At the top of the home page the header sits on the hero's Lime field.
-const isRidingHero = ref(isHome.value);
-const isOnHero = computed(() => isHome.value && isRidingHero.value);
+// Every page opens with a full-bleed hero; the header rides its colour field.
+const heroFieldByPath: Record<string, HeroField> = {
+  "/": "lime",
+  "/clases-guitarra-electrica": "cinnabar",
+  "/clases-guitarra-acustica": "lime",
+  "/clases-bajo": "lavender",
+  "/sobre-mi": "sand",
+  "/contacto": "cinnabar",
+  "/gracias": "lime",
+};
+const isRidingHero = ref(Boolean(heroFieldByPath[route.path]));
+const rideField = ref<HeroField>(heroFieldByPath[route.path] ?? "lime");
+const isOnHero = computed(() => isRidingHero.value);
 const usesOnyxLogo = computed(() => isOnHero.value || theme.value === "light");
 
 const navItems = [
@@ -20,14 +34,17 @@ const navItems = [
 let frame: number | undefined;
 
 const updateHeroRide = () => {
-  if (!isHome.value) {
+  const hero = document.querySelector<HTMLElement>(".hero");
+
+  if (!hero) {
     isRidingHero.value = false;
     return;
   }
 
-  const hero = document.querySelector<HTMLElement>(".hero");
+  const field = hero.dataset.field;
+  rideField.value = isHeroField(field) ? field : "lime";
   // Stay on the hero's field while any part of it is still behind the sticky header.
-  isRidingHero.value = hero ? hero.getBoundingClientRect().bottom > 0 : false;
+  isRidingHero.value = hero.getBoundingClientRect().bottom > 0;
 };
 
 const scheduleHeroRideUpdate = () => {
@@ -41,15 +58,17 @@ const scheduleHeroRideUpdate = () => {
   });
 };
 
-watch(isHome, async (home) => {
-  isRidingHero.value = home && window.scrollY === 0;
-
-  if (home) {
+watch(
+  () => route.path,
+  async (path) => {
+    const field = heroFieldByPath[path];
+    rideField.value = field ?? "lime";
+    isRidingHero.value = Boolean(field);
     await nextTick();
     updateHeroRide();
     scheduleHeroRideUpdate();
-  }
-});
+  },
+);
 
 onMounted(() => {
   updateHeroRide();
@@ -69,7 +88,13 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <header class="site-header" :class="{ 'site-header--on-hero': isOnHero }">
+  <header
+    class="site-header"
+    :class="[
+      { 'site-header--on-hero': isOnHero },
+      isOnHero ? `site-header--on-${rideField}` : null,
+    ]"
+  >
     <NuxtLink class="brand" to="/" aria-label="Ir al inicio — Riff Club">
       <span class="brand-mark brand-mark--horizontal" aria-hidden="true">
         <img
@@ -144,6 +169,22 @@ onBeforeUnmount(() => {
   background: var(--acid);
   border-bottom-color: transparent;
   backdrop-filter: none;
+}
+
+.site-header--on-lime {
+  background: var(--acid);
+}
+
+.site-header--on-cinnabar {
+  background: var(--red);
+}
+
+.site-header--on-lavender {
+  background: var(--purple);
+}
+
+.site-header--on-sand {
+  background: var(--paper-aged);
 }
 
 .brand {
@@ -259,6 +300,13 @@ nav {
   border-color: var(--ink);
 }
 
+.site-header--on-cinnabar .nav-cta,
+.site-header--on-cinnabar .nav-cta:hover,
+.site-header--on-cinnabar .nav-cta.active {
+  background: var(--ink);
+  color: var(--paper);
+}
+
 .site-header--on-hero :deep(.theme-toggle) {
   border-color: var(--ink);
   box-shadow: 4px 4px 0 var(--ink);
@@ -266,6 +314,10 @@ nav {
 
 .site-header--on-hero :deep(.theme-toggle[aria-pressed="true"]) {
   box-shadow: 4px 4px 0 var(--red);
+}
+
+.site-header--on-cinnabar :deep(.theme-toggle[aria-pressed="true"]) {
+  box-shadow: 4px 4px 0 var(--ink);
 }
 
 .site-header--on-hero :deep(.mobile-menu-toggle) {

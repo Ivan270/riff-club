@@ -142,7 +142,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section ref="heroRef" class="hero" aria-labelledby="home-title">
+  <section ref="heroRef" class="hero" data-field="lime" aria-labelledby="home-title">
     <div class="hero__inner">
       <h1 id="home-title" class="hero-title" aria-label="Clases de guitarra y bajo">
         <span class="hero-title__line"><span class="hero-title__ink">Clases de</span></span>
@@ -187,7 +187,7 @@ onBeforeUnmount(() => {
               </span>
               <span>Consultar por WhatsApp</span>
             </a>
-            <NuxtLink class="hero-cta hero-cta--ghost" to="/contacto"
+            <NuxtLink class="hero-cta hero-cta--ghost" to="/contacto#formulario"
               >Ir al formulario</NuxtLink
             >
           </div>

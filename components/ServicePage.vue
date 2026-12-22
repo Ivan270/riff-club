@@ -1,5 +1,33 @@
 <script setup lang="ts">
 type Accent = 'red' | 'acid' | 'purple'
+type HeroField = 'lime' | 'cinnabar' | 'lavender' | 'sand'
+
+const props = defineProps<{
+  eyebrow: string
+  title: string
+  titleLines: string[]
+  lead: string
+  sticker: string
+  approachTitle: string
+  body: string[]
+  area: string
+  related: Array<{ label: string; to: string }>
+  accent: Accent
+}>()
+
+const whatsappHref =
+  'https://wa.me/56995296324?text=Hola%2C%20quiero%20consultar%20por%20clases%20presenciales%20de%20guitarra%2Fbajo%20en%20La%20Reina.%20%C2%BFTienes%20horarios%20disponibles%3F'
+
+const heroActions = [
+  { label: 'Consultar por WhatsApp', href: whatsappHref, variant: 'solid' as const, external: true },
+  { label: 'Ir al formulario', to: '/contacto#formulario', variant: 'ghost' as const },
+]
+
+const heroField = computed<HeroField>(() => {
+  if (props.accent === 'red') return 'cinnabar'
+  if (props.accent === 'purple') return 'lavender'
+  return 'lime'
+})
 
 const servicePageRef = useTemplateRef<HTMLElement>('servicePageRef')
 const { bindPressFeedback, runWhenMotionAllowed } = useGsapMotion()
@@ -35,27 +63,20 @@ onBeforeUnmount(() => {
   cleanupTimeline?.()
   cleanupButtons?.()
 })
-
-defineProps<{
-  eyebrow: string
-  title: string
-  lead: string
-  sticker: string
-  approachTitle: string
-  body: string[]
-  area: string
-  related: Array<{ label: string; to: string }>
-  accent: Accent
-}>()
 </script>
 
 <template>
   <div ref="servicePageRef" class="service-page" :class="`service-page--${accent}`">
-    <section class="service-hero container" aria-labelledby="page-title">
-      <p class="eyebrow">{{ eyebrow }}</p>
-      <h1 id="page-title" class="display">{{ title }}</h1>
-      <p class="lead">{{ lead }}</p>
-    </section>
+    <PageHero
+      heading-id="page-title"
+      :title="title"
+      :lines="titleLines"
+      :tag="eyebrow"
+      :lead="lead"
+      sticker="Presenciales en La Reina"
+      :field="heroField"
+      :actions="heroActions"
+    />
 
     <section class="section container content-grid" aria-labelledby="approach-title">
       <article class="panel main-panel flyer-panel service-motion-target">
@@ -84,18 +105,6 @@ defineProps<{
 <style scoped>
 .service-page {
   overflow: clip;
-}
-
-.service-hero {
-  padding: 86px 0 56px;
-}
-
-.lead {
-  max-width: 760px;
-  color: var(--muted);
-  font-size: var(--type-lead);
-  font-weight: var(--weight-medium);
-  line-height: 1.5;
 }
 
 .content-grid {
@@ -211,10 +220,6 @@ p {
 }
 
 @media (max-width: 820px) {
-  .service-hero {
-    padding-top: 58px;
-  }
-
   .content-grid,
   .related-links {
     grid-template-columns: 1fr;

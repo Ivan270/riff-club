@@ -224,22 +224,22 @@ onBeforeUnmount(() => {
       <div class="service-grid">
         <ServiceCard
           title="Guitarra eléctrica"
-          label="Riffs / técnica"
-          text="Riffs, rock, técnica, sonido, improvisación y canciones que dan ganas de practicar."
+          invitation="Entra con un riff"
+          text="Trabaja la técnica de púa y dale forma a tu sonido con riffs y canciones."
           to="/clases-guitarra-electrica"
           variant="electric"
         />
         <ServiceCard
           title="Guitarra acústica"
-          label="Acordes / canciones"
-          text="Acompañamiento, rasgueos, acordes, ritmo y repertorio para tocar desde la primera etapa."
+          invitation="¿Cómo sonaría esa canción en tus manos?"
+          text="Enlaza acordes y prueba distintos rasgueos para acompañar una canción."
           to="/clases-guitarra-acustica"
           variant="acoustic"
         />
         <ServiceCard
           title="Bajo"
-          label="Groove / ritmo"
-          text="Base rítmica, digitación, groove, canciones y técnica aplicada al rol del bajista."
+          invitation="Pocas notas. Todo el groove"
+          text="Practica digitación y pulso para sostener la base rítmica de una canción."
           to="/clases-bajo"
           variant="bass"
         />

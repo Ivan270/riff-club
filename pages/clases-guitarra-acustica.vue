@@ -11,6 +11,7 @@ useCanonicalUrl()
   <ServicePage
     eyebrow="Acordes / rasgueos / ritmo"
     title="Clases de guitarra acústica en La Reina"
+    :title-lines="['Clases de', 'guitarra', 'acústica']"
     lead="Aprende guitarra acústica con clases presenciales para tocar canciones, ordenar acordes y mejorar tu ritmo con una ruta clara de práctica."
     sticker="En clase"
     approach-title="Acompaña canciones sin perder el pulso."

@@ -11,6 +11,7 @@ useCanonicalUrl()
   <ServicePage
     eyebrow="Groove / ritmo / técnica"
     title="Clases de bajo en Santiago"
+    :title-lines="['Clases de', 'bajo']"
     lead="Aprende bajo con clases presenciales enfocadas en groove, ritmo, técnica y el rol real del bajista dentro de una canción."
     sticker="En clase"
     approach-title="Construye la base que mueve la canción."

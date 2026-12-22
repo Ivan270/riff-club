@@ -1,4 +1,17 @@
 <script setup lang="ts">
+const whatsappHref =
+  "https://wa.me/56995296324?text=Hola%2C%20quiero%20consultar%20por%20clases%20presenciales%20de%20guitarra%2Fbajo%20en%20La%20Reina.%20%C2%BFTienes%20horarios%20disponibles%3F";
+
+const heroActions = [
+  {
+    label: "Consultar por WhatsApp",
+    href: whatsappHref,
+    variant: "solid" as const,
+    external: true,
+  },
+  { label: "Ver el método", href: "#method", variant: "ghost" as const },
+];
+
 useSeoMeta({
   title: "Profesor de guitarra y bajo en La Reina",
   description:
@@ -10,12 +23,17 @@ useCanonicalUrl();
 
 <template>
   <div>
-    <section class="section container about">
-      <h1 class="display">Profesor de guitarra y bajo en La Reina</h1>
-      <p class="lead">
-        Las clases combinan diagnóstico, objetivos claros y canciones reales
-        para que cada estudiante entienda qué practicar y por qué.
-      </p>
+    <PageHero
+      heading-id="page-title"
+      title="Profesor de guitarra y bajo en La Reina"
+      :lines="['Profesor de', 'guitarra', 'y bajo']"
+      tag="Método"
+      lead="Las clases combinan diagnóstico, objetivos claros y canciones reales para que cada estudiante entienda qué practicar y por qué."
+      sticker="Presenciales en La Reina"
+      field="sand"
+      :actions="heroActions"
+    />
+    <section class="section container about" aria-labelledby="method">
       <h2 class="sticker" id="method">Método cercano y directo</h2>
       <ol class="setlist-steps" aria-labelledby="method">
         <li>
@@ -40,13 +58,6 @@ useCanonicalUrl();
 </template>
 
 <style scoped>
-.about .display {
-  max-inline-size: 18ch;
-}
-.about .lead {
-  margin: 24px 0 clamp(40px, 6vw, 72px);
-  color: var(--muted);
-}
 .about .sticker {
   margin: 0 0 16px;
 }
