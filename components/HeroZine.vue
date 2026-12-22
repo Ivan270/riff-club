@@ -3,75 +3,9 @@ const whatsappHref =
   "https://wa.me/56995296324?text=Hola%2C%20quiero%20consultar%20por%20clases%20presenciales%20de%20guitarra%2Fbajo%20en%20La%20Reina.%20%C2%BFTienes%20horarios%20disponibles%3F";
 
 const heroRef = useTemplateRef<HTMLElement>("heroRef");
-const promoDialogRef = useTemplateRef<HTMLDialogElement>("promoDialogRef");
-const promoVideoRef = useTemplateRef<HTMLVideoElement>("promoVideoRef");
 const { bindPressFeedback, runWhenMotionAllowed } = useGsapMotion();
 let cleanupTimeline: (() => void) | undefined;
 let cleanupButtons: (() => void) | undefined;
-let previousBodyOverflow: string | null = null;
-
-const lockPageScroll = () => {
-  if (previousBodyOverflow !== null) {
-    return;
-  }
-
-  previousBodyOverflow = document.body.style.overflow;
-  document.body.style.overflow = "hidden";
-};
-
-const unlockPageScroll = () => {
-  if (previousBodyOverflow === null) {
-    return;
-  }
-
-  document.body.style.overflow = previousBodyOverflow;
-  previousBodyOverflow = null;
-};
-
-const openPromo = () => {
-  const dialog = promoDialogRef.value;
-
-  if (!dialog) {
-    return;
-  }
-
-  if (typeof dialog.showModal === "function") {
-    if (!dialog.open) {
-      dialog.showModal();
-    }
-  } else {
-    dialog.setAttribute("open", "");
-  }
-
-  lockPageScroll();
-  promoVideoRef.value?.play().catch(() => {});
-};
-
-const closePromo = () => {
-  const dialog = promoDialogRef.value;
-
-  if (!dialog) {
-    return;
-  }
-
-  if (dialog.open) {
-    dialog.close();
-  } else {
-    dialog.removeAttribute("open");
-    unlockPageScroll();
-  }
-};
-
-const handleDialogClose = () => {
-  promoVideoRef.value?.pause();
-  unlockPageScroll();
-};
-
-const handleDialogClick = (event: MouseEvent) => {
-  if (event.target === promoDialogRef.value) {
-    closePromo();
-  }
-};
 
 onMounted(async () => {
   cleanupTimeline = await runWhenMotionAllowed(heroRef, ({ gsap }) => {
@@ -100,7 +34,7 @@ onMounted(async () => {
         0.28,
       )
       .from(
-        ".hero-reel",
+        ".hero-poster",
         {
           y: 26,
           opacity: 0,
@@ -109,33 +43,15 @@ onMounted(async () => {
           ease: "power3.out",
         },
         0.34,
-      )
-      .from(
-        ".hero-reel__tile",
-        {
-          y: 16,
-          opacity: 0,
-          duration: 0.42,
-          stagger: 0.05,
-          ease: "power3.out",
-        },
-        0.4,
       );
   });
 
   cleanupButtons = await bindPressFeedback(
-    Array.from(heroRef.value?.querySelectorAll(".hero-cta, .hero-reel__card") ?? []),
+    Array.from(heroRef.value?.querySelectorAll(".hero-cta") ?? []),
   );
 });
 
 onBeforeUnmount(() => {
-  promoVideoRef.value?.pause();
-
-  if (promoDialogRef.value?.open) {
-    promoDialogRef.value.close();
-  }
-
-  unlockPageScroll();
   cleanupTimeline?.();
   cleanupButtons?.();
 });
@@ -193,96 +109,20 @@ onBeforeUnmount(() => {
           </div>
         </div>
 
-        <figure class="hero-reel">
-          <button
-            class="hero-reel__card"
-            type="button"
-            aria-haspopup="dialog"
-            aria-label="Ver el video promocional de Riff Club, 20 segundos"
-            @click="openPromo"
-          >
-            <span class="hero-reel__tiles" aria-hidden="true">
-              <img
-                class="hero-reel__tile hero-reel__tile--hero"
-                src="/media/promo-tile-hero.jpg"
-                alt=""
-                width="360"
-                height="640"
-              />
-              <img
-                class="hero-reel__tile hero-reel__tile--logo"
-                src="/media/promo-tile-logo.jpg"
-                alt=""
-                width="360"
-                height="640"
-              />
-              <img
-                class="hero-reel__tile hero-reel__tile--strings"
-                src="/media/promo-tile-strings.jpg"
-                alt=""
-                width="360"
-                height="640"
-              />
-              <img
-                class="hero-reel__tile hero-reel__tile--route"
-                src="/media/promo-tile-route.jpg"
-                alt=""
-                width="360"
-                height="640"
-              />
-            </span>
-            <span class="hero-reel__panel" aria-hidden="true">
-              <span class="hero-reel__label">Promo</span>
-              <span class="hero-reel__title">En 20 segundos</span>
-            </span>
-            <span class="hero-reel__play" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
-                <path d="M8 5.5v13l11-6.5-11-6.5Z" />
-              </svg>
-            </span>
-          </button>
-          <figcaption class="hero-reel__caption">Video promocional · 20 s</figcaption>
+        <figure class="hero-poster">
+          <img
+            class="hero-poster__image"
+            src="/media/hero-guitar-neck-poster.jpg"
+            alt="Afiche de Riff Club con un mástil de guitarra eléctrica en diagonal sobre un sol rojo, con el texto «Guitarra eléctrica. Clases presenciales en La Reina»."
+            width="1920"
+            height="1080"
+            decoding="async"
+            fetchpriority="high"
+          />
         </figure>
       </div>
     </div>
   </section>
-
-  <dialog
-    ref="promoDialogRef"
-    class="promo-dialog"
-    aria-labelledby="promo-dialog-title"
-    @close="handleDialogClose"
-    @click="handleDialogClick"
-  >
-    <div class="promo-dialog__head">
-      <h2 id="promo-dialog-title" class="promo-dialog__title">Promo Riff Club</h2>
-      <button class="promo-dialog__close" type="button" aria-label="Cerrar video" @click="closePromo">
-        <span>Cerrar</span>
-        <svg
-          viewBox="0 0 24 24"
-          width="14"
-          height="14"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2.6"
-          stroke-linecap="round"
-          aria-hidden="true"
-        >
-          <path d="M6 6l12 12M18 6 6 18" />
-        </svg>
-      </button>
-    </div>
-    <video
-      ref="promoVideoRef"
-      class="promo-dialog__video"
-      controls
-      playsinline
-      preload="metadata"
-      poster="/media/riff-club-promo-poster.jpg"
-    >
-      <source src="/media/riff-club-promo.mp4" type="video/mp4" />
-    </video>
-  </dialog>
 </template>
 
 <style scoped>
@@ -343,7 +183,7 @@ onBeforeUnmount(() => {
 
 .hero__foot {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(260px, 25vw, 360px);
+  grid-template-columns: minmax(0, 1fr) clamp(320px, 30vw, 500px);
   align-items: end;
   gap: clamp(24px, 5vw, 72px);
 }
@@ -443,207 +283,24 @@ onBeforeUnmount(() => {
   transform: translate(1px, 1px);
 }
 
-.hero-reel {
-  width: clamp(260px, 25vw, 360px);
+.hero-poster {
+  width: clamp(320px, 30vw, 500px);
   margin: 0;
   justify-self: end;
-}
-
-.hero-reel__card {
-  position: relative;
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  padding: 0;
   overflow: hidden;
   border: 2px solid var(--ink);
   border-radius: 3px;
   background: var(--ink);
-  color: var(--paper);
-  cursor: pointer;
-  text-align: center;
   box-shadow: 8px 8px 0 var(--red);
-  isolation: isolate;
-  transition:
-    transform 0.16s ease,
-    box-shadow 0.16s ease;
+  rotate: -1.4deg;
 }
 
-.hero-reel__card:hover {
-  transform: translate(-3px, -3px) rotate(-0.7deg);
-  box-shadow: 12px 12px 0 var(--red);
-}
-
-.hero-reel__card:active {
-  transform: translate(1px, 1px);
-  box-shadow: 5px 5px 0 var(--red);
-}
-
-.hero-reel__tiles {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-}
-
-.hero-reel__tile {
-  position: absolute;
-  display: block;
-  height: auto;
-  border: 1px solid color-mix(in srgb, var(--paper) 28%, transparent);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--brand-onyx) 60%, transparent);
-}
-
-.hero-reel__tile--hero {
-  top: -22%;
-  left: -6%;
-  width: 33%;
-  rotate: -7deg;
-}
-
-.hero-reel__tile--logo {
-  top: -26%;
-  right: -5%;
-  width: 31%;
-  rotate: 6deg;
-}
-
-.hero-reel__tile--strings {
-  bottom: -28%;
-  left: -5%;
-  width: 33%;
-  rotate: 5deg;
-}
-
-.hero-reel__tile--route {
-  right: 2%;
-  bottom: -27%;
-  width: 32%;
-  rotate: -6deg;
-}
-
-.hero-reel__panel {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  translate: -50% -50%;
-  padding: 10px 14px 9px;
-  background: color-mix(in srgb, var(--ink) 88%, transparent);
-}
-
-.hero-reel__label {
-  color: var(--acid);
-  font-family: var(--font-ui);
-  font-size: 0.6875rem;
-  font-weight: var(--weight-bold);
-  line-height: 1;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-}
-
-.hero-reel__title {
-  color: var(--acid);
-  font-family: var(--font-ui);
-  font-stretch: 80%;
-  font-variation-settings: "wdth" 80;
-  font-size: clamp(1.45rem, 2vw, 1.95rem);
-  font-weight: var(--weight-heavy);
-  line-height: 0.9;
-  letter-spacing: -0.01em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.hero-reel__play {
-  position: absolute;
-  right: 12px;
-  bottom: 11px;
-  z-index: 2;
-  display: grid;
-  width: 34px;
-  height: 34px;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--paper);
-  color: var(--ink);
-  box-shadow: 2px 2px 0 var(--red);
-}
-
-.hero-reel__caption {
-  margin-top: 12px;
-  color: var(--ink);
-  font-family: var(--font-body);
-  font-size: 0.9375rem;
-  font-weight: 500;
-  line-height: 1.3;
-  text-align: left;
-}
-
-.promo-dialog {
-  --focus-ring: var(--acid);
-  width: min(92vw, 420px);
-  max-height: 92svh;
-  padding: 0;
-  overflow: hidden;
-  border: 3px solid var(--paper);
-  border-radius: 3px;
-  background: var(--ink);
-  color: var(--paper);
-  box-shadow: 10px 10px 0 var(--red);
-}
-
-.promo-dialog::backdrop {
-  background: color-mix(in srgb, var(--brand-onyx) 86%, transparent);
-}
-
-.promo-dialog__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 12px 14px 12px 18px;
-  border-bottom: 2px solid color-mix(in srgb, var(--paper) 26%, transparent);
-}
-
-.promo-dialog__title {
-  margin: 0;
-  color: var(--acid);
-  font-family: var(--font-ui);
-  font-size: 1rem;
-  font-weight: var(--weight-bold);
-  line-height: 1.2;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-}
-
-.promo-dialog__close {
-  display: inline-flex;
-  min-height: 40px;
-  align-items: center;
-  gap: 6px;
-  padding: 0 12px;
-  border: 2px solid var(--paper);
-  border-radius: 3px;
-  background: var(--paper);
-  color: var(--ink);
-  cursor: pointer;
-  font-family: var(--font-ui);
-  font-size: 0.875rem;
-  font-weight: var(--weight-bold);
-  line-height: 1;
-}
-
-.promo-dialog__video {
+.hero-poster__image {
   display: block;
   width: 100%;
-  max-height: calc(92svh - 68px);
-  aspect-ratio: 9 / 16;
-  object-fit: contain;
-  background: var(--ink);
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
 }
 
 @media (max-width: 860px) {
@@ -695,19 +352,10 @@ onBeforeUnmount(() => {
     transform: none;
   }
 
-  .hero-reel {
-    width: min(100%, clamp(280px, 82vw, 460px));
+  .hero-poster {
+    width: min(100%, 460px);
     justify-self: start;
-  }
-
-  .hero-reel__caption {
-    margin-top: 10px;
-  }
-
-  .hero-reel__card:hover,
-  .hero-reel__card:active {
-    transform: none;
-    box-shadow: 8px 8px 0 var(--red);
+    rotate: -0.8deg;
   }
 }
 </style>
