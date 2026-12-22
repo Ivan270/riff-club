@@ -11,6 +11,7 @@ useCanonicalUrl()
   <ServicePage
     eyebrow="Riffs / técnica / canciones"
     title="Clases de guitarra eléctrica en Santiago"
+    :title-lines="['Clases de', 'guitarra', 'eléctrica']"
     lead="Aprende guitarra eléctrica con clases presenciales cerca de La Reina, pensadas para avanzar con riffs, técnica aplicada y canciones reales desde el primer tramo."
     sticker="En clase"
     approach-title="Sonido, manos y repertorio con foco."

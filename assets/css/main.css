@@ -160,7 +160,8 @@ body {
 }
 
 :target,
-:focus {
+:focus,
+#formulario {
   scroll-margin-top: 96px;
 }
 
